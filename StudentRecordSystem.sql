@@ -47,7 +47,7 @@ CREATE TABLE Section (
     instructor_id     INT,
     section_semester  VARCHAR(20),
     section_time      TIME,
-    section_day       CHAR(10)
+    section_day       CHAR(10),
 
     FOREIGN KEY (course_id) REFERENCES Course(course_id),
     FOREIGN KEY (instructor_id) REFERENCES Instructor(instructor_id)
@@ -64,5 +64,6 @@ CREATE TABLE Enrollment (
     FOREIGN KEY (student_id) REFERENCES Student(student_id),
     FOREIGN KEY (section_id) REFERENCES Section(section_id)
 );
+
 
 

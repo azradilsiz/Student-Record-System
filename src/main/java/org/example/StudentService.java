@@ -6,6 +6,31 @@ import java.util.List;
 
 public class StudentService {
 
+    // Doğru girişte student_id döner, yanlışsa -1
+    public int login(int studentId, String password) {
+
+        String sql = "SELECT student_id FROM Student " +
+                "WHERE student_id = ? AND student_password = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, studentId);
+            ps.setString(2, password);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("student_id");
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return -1;
+    }
+
     // DTO for "My Courses" table
     public static class CourseEnrollment {
         public int enrollmentId;

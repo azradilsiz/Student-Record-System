@@ -100,7 +100,6 @@ public class DropCourseFrame extends JFrame {
             return;
         }
 
-        // İlk kolon: Enrollment ID
         int enrollmentId = (int) tableModel.getValueAt(selectedRow, 0);
 
         int confirm = JOptionPane.showConfirmDialog(this,
@@ -119,7 +118,7 @@ public class DropCourseFrame extends JFrame {
                     "The course was successfully completed.",
                     "Successful",
                     JOptionPane.INFORMATION_MESSAGE);
-            loadCourses();  // tabloyu yenile
+            loadCourses();
         } else {
             JOptionPane.showMessageDialog(this,
                     "An error occurred while leaving the class.",
@@ -127,12 +126,5 @@ public class DropCourseFrame extends JFrame {
                     JOptionPane.ERROR_MESSAGE);
         }
     }
-
-    // Test için:
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            DropCourseFrame frame = new DropCourseFrame(220444039);
-            frame.setVisible(true);
-        });
-    }
 }
+

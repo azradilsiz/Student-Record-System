@@ -24,10 +24,9 @@ public class MyCoursesFrame extends JFrame {
     private void initComponents() {
         setTitle("My Courses - Student ID: " + studentId);
         setSize(800, 400);
-        setLocationRelativeTo(null);               // ekran ortası
+        setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-        // Tablo sütunları
         String[] columnNames = {
                 "Enrollment ID",
                 "Section ID",
@@ -41,18 +40,16 @@ public class MyCoursesFrame extends JFrame {
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;   // tabloyu sadece okunur yap
+                return false;
             }
         };
 
         table = new JTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(table);
 
-        // Üst başlık
         JLabel titleLabel = new JLabel("My Courses", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 22));
 
-        // Alt butonlar
         JButton refreshButton = new JButton("Refresh");
         refreshButton.addActionListener(e -> loadCourses());
 
@@ -63,7 +60,6 @@ public class MyCoursesFrame extends JFrame {
         bottomPanel.add(refreshButton);
         bottomPanel.add(closeButton);
 
-        // Layout
         setLayout(new BorderLayout());
         add(titleLabel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
@@ -72,7 +68,7 @@ public class MyCoursesFrame extends JFrame {
 
     // =============== TABLOYU DB'DEN DOLDUR ===============
     private void loadCourses() {
-        tableModel.setRowCount(0); // eski satırları sil
+        tableModel.setRowCount(0);
 
         List<StudentService.CourseEnrollment> list =
                 studentService.getCoursesByStudentId(studentId);
@@ -89,14 +85,5 @@ public class MyCoursesFrame extends JFrame {
             };
             tableModel.addRow(row);
         }
-    }
-
-    // =============== SADECE TEST İÇİN MAIN ===============
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            // BURAYA kendi student_id'ni yazdım
-            MyCoursesFrame frame = new MyCoursesFrame(220444039);
-            frame.setVisible(true);
-        });
     }
 }

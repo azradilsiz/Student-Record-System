@@ -13,7 +13,7 @@ public class StudentPanelFrame extends JFrame {
     }
 
     private void initComponents() {
-        setTitle("Student Panel - Student ID: " + studentId);
+        setTitle("Student Panel - ID: " + studentId);
         setSize(500, 400);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -31,14 +31,19 @@ public class StudentPanelFrame extends JFrame {
         JButton btnDropCourse = new JButton("Drop Course");
         JButton btnLogout    = new JButton("Logout");
 
-        // Actionlar
+        // --- ACTIONLAR ---
         btnMyCourses.addActionListener(e -> openMyCourses());
         btnAddCourse.addActionListener(e -> openAddCourse());
         btnDropCourse.addActionListener(e -> openDropCourse());
         btnLogout.addActionListener(e -> logout());
 
-        // BUTON BOYUTU
-        Dimension buttonSize = new Dimension(200, 50);
+        // --- BUTON BOYUTU ---
+        Dimension buttonSize = new Dimension(250, 50);
+        btnMyCourses.setPreferredSize(buttonSize);
+        btnAddCourse.setPreferredSize(buttonSize);
+        btnDropCourse.setPreferredSize(buttonSize);
+        btnLogout.setPreferredSize(buttonSize);
+
         btnMyCourses.setMaximumSize(buttonSize);
         btnAddCourse.setMaximumSize(buttonSize);
         btnDropCourse.setMaximumSize(buttonSize);
@@ -61,49 +66,31 @@ public class StudentPanelFrame extends JFrame {
         buttonPanel.add(Box.createVerticalStrut(10));
         buttonPanel.add(btnLogout);
 
-        // --- BUTONLARI TAM ORTAYA ALAN PANEL ---
-        JPanel centerPanel = new JPanel(new GridBagLayout());  // HEM yatay hem dikey ortalama
+        // Butonları hem yatay hem dikey ortalayan center panel
+        JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.add(buttonPanel);
 
-// --- ANA LAYOUT ---
+        // Ana layout
         setLayout(new BorderLayout(10, 10));
-        add(lblTitle, BorderLayout.NORTH);   // ÜSTTE KALIR
-        add(centerPanel, BorderLayout.CENTER); // ORTADA BUTONLAR
-        add(lblInfo, BorderLayout.SOUTH);     // ALTTA KALIR
+        add(lblTitle, BorderLayout.NORTH);      // üstte
+        add(centerPanel, BorderLayout.CENTER);  // ortada butonlar
+        add(lblInfo, BorderLayout.SOUTH);       // altta
     }
 
     private void openMyCourses() {
-        // Senin yazdığın MyCoursesFrame
-        MyCoursesFrame frame = new MyCoursesFrame(studentId);
-        frame.setVisible(true);
+        new MyCoursesFrame(studentId).setVisible(true);
     }
 
     private void openAddCourse() {
-        // Seçerek ekleme yaptığımız yeni AddCourseFrame
-        AddCourseFrame frame = new AddCourseFrame(studentId);
-        frame.setVisible(true);
+        new AddCourseFrame(studentId).setVisible(true);
     }
 
     private void openDropCourse() {
-        // Tablo üzerinden ders bırakan DropCourseFrame
-        DropCourseFrame frame = new DropCourseFrame(studentId);
-        frame.setVisible(true);
+        new DropCourseFrame(studentId).setVisible(true);
     }
 
     private void logout() {
-        // Şimdilik sadece paneli kapatıyoruz.
-        // İstersen burada LoginFrame'i tekrar açabilirsin.
-        dispose();
-        // Örn:
-        // new LoginFrame().setVisible(true);
-    }
-
-    // Test için tek başına çalıştırmak istersen:
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            // Buraya test amaçlı id verdim, normalde Login'den gelecek
-            StudentPanelFrame frame = new StudentPanelFrame(220444039);
-            frame.setVisible(true);
-        });
+        dispose();   // paneli kapat
+        // istersen burada new LoginFrame().setVisible(true); diyebilirsin
     }
 }

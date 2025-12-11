@@ -55,12 +55,11 @@ CREATE TABLE Section (
 
 -- ENROLLMENT TABLOSU (Öğrenci – Section Kaydı + Not)
 CREATE TABLE Enrollment (
-    enrollment_id        INT PRIMARY KEY,
-    student_id           INT,
-    section_id           INT,
-    grade                VARCHAR(5),
-    enrollment_semester  VARCHAR(20),
-
+    enrollment_id INT IDENTITY(1,1) PRIMARY KEY,
+    student_id INT NOT NULL,
+    section_id INT NOT NULL,
+    grade VARCHAR(5) NULL,
+    enrollment_semester VARCHAR(20) NOT NULL,
     FOREIGN KEY (student_id) REFERENCES Student(student_id),
     FOREIGN KEY (section_id) REFERENCES Section(section_id)
 );
@@ -91,9 +90,5 @@ INSERT INTO Section VALUES (1, 301, 2025, 80, 4440301, 'FALL', '09:40:00', 'Thur
                            (2,201,2025,40,2220201,'FALL','10:40','Tuesday'),
                            (3,101,2025,100,4460101,'FALL','13:40','Wednesday');
 
-INSERT INTO Enrollment (enrollment_id, student_id, section_id, grade, enrollment_semester)
-VALUES (1, 220444039,1, NULL, 'Fall 2025'),
-       (2,240222006,2,60,'FALL 2025'),
-       (3,230446002,3,30,'FALL 2025'),
-       (4,220444049,1,NULL,'FALL 2025'),
-       (5,220444057,1,NULL,'FALL 2025');
+
+

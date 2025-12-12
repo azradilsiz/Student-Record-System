@@ -6,8 +6,8 @@ import java.sql.DriverManager;
 public class DBConnection {
 
     private static final String URL = "jdbc:sqlserver://localhost:1433;databaseName=StudentRecordSystem;encrypt=false;";
-    private static final String USER = "sa"; // kendi SQL Server login adın
-    private static final String PASSWORD = "oyku123"; // kendi SQL Server şifren
+    private static final String USER = "sa";
+    private static final String PASSWORD = "oyku123";
 
     public static Connection getConnection() {
         try {

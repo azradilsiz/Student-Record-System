@@ -20,7 +20,6 @@ public class MyCoursesFrame extends JFrame {
         loadCourses();
     }
 
-    // =============== EKRAN BİLEŞENLERİ ===============
     private void initComponents() {
         setTitle("My Courses - Student ID: " + studentId);
         setSize(800, 400);
@@ -40,7 +39,7 @@ public class MyCoursesFrame extends JFrame {
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return false; // tablo sadece okunur
             }
         };
 
@@ -66,7 +65,6 @@ public class MyCoursesFrame extends JFrame {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    // =============== TABLOYU DB'DEN DOLDUR ===============
     private void loadCourses() {
         tableModel.setRowCount(0);
 

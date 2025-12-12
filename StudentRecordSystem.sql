@@ -1,13 +1,13 @@
 CREATE DATABASE StudentRecordSystem;
 USE StudentRecordSystem;
 
---DEPARTMENT TABLOSU
+--DEPARTMENT TABLE
 CREATE TABLE Department (
     department_id   INT PRIMARY KEY,
     department_name VARCHAR(50) NOT NULL
 );
 
--- STUDENT TABLOSU
+-- STUDENT TABLE
 CREATE TABLE Student (
     student_id       INT PRIMARY KEY,
     student_name     VARCHAR(50) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE Student (
     FOREIGN KEY (department_id) REFERENCES Department(department_id)
 );
 
--- INSTRUCTOR TABLOSU
+-- INSTRUCTOR TABLE
 CREATE TABLE Instructor (
     instructor_id       INT PRIMARY KEY,
     instructor_name     VARCHAR(50) NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE Instructor (
     office              VARCHAR(50)
 );
 
--- COURSE TABLOSU
+-- COURSE TABLE
 CREATE TABLE Course (
     course_id       INT PRIMARY KEY,
     course_name     VARCHAR(100) NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE Course (
     course_semester VARCHAR(20)
 );
 
--- SECTION TABLOSU
+-- SECTION TABLE
 CREATE TABLE Section (
     section_id        INT PRIMARY KEY,
     course_id         INT,
@@ -53,7 +53,7 @@ CREATE TABLE Section (
     FOREIGN KEY (instructor_id) REFERENCES Instructor(instructor_id)
 );
 
--- ENROLLMENT TABLOSU (Öğrenci – Section Kaydı + Not)
+-- ENROLLMENT TABLE
 CREATE TABLE Enrollment (
     enrollment_id INT IDENTITY(1,1) PRIMARY KEY,
     student_id INT NOT NULL,

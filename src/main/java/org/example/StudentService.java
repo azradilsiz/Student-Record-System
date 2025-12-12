@@ -6,7 +6,7 @@ import java.util.List;
 
 public class StudentService {
 
-    // Doğru girişte student_id döner, yanlışsa -1
+
     public int login(int studentId, String password) {
 
         String sql = "SELECT student_id FROM Student " +
@@ -31,7 +31,7 @@ public class StudentService {
         return -1;
     }
 
-    // DTO for "My Courses" table
+
     public static class CourseEnrollment {
         public int enrollmentId;
         public int sectionId;
@@ -58,7 +58,6 @@ public class StudentService {
         }
     }
 
-    // ✅ YENİ EKLEDİĞİMİZ DTO — Section listesi için
     public static class SectionInfo {
         public int sectionId;
         public String courseName;
@@ -82,22 +81,21 @@ public class StudentService {
         }
     }
 
-    // Öğrencinin aldığı dersler
     public List<CourseEnrollment> getCoursesByStudentId(int studentId) {
         List<CourseEnrollment> list = new ArrayList<>();
-
         String sql =
-                "SELECT e.enrollment_id, " +
-                        "sec.section_id, " +
-                        "c.course_name, " +
-                        "(i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
-                        "sec.section_day, " +
-                        "CONVERT(varchar(5), sec.section_time, 108) AS section_time, " +
-                        "sec.section_semester " +
+                "SELECT " +
+                        "    e.enrollment_id, " +
+                        "    sec.section_id, " +
+                        "    c.course_name, " +
+                        "    (i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
+                        "    sec.section_day, " +
+                        "    CONVERT(VARCHAR(5), sec.section_time, 108) AS section_time, " +
+                        "    sec.section_semester " +
                         "FROM Enrollment e " +
-                        "JOIN Section sec ON e.section_id = sec.section_id " +
-                        "JOIN Course c ON sec.course_id = c.course_id " +
-                        "JOIN Instructor i ON sec.instructor_id = i.instructor_id " +
+                        "JOIN Section sec   ON e.section_id = sec.section_id " +
+                        "JOIN Course c      ON sec.course_id = c.course_id " +
+                        "JOIN Instructor i  ON sec.instructor_id = i.instructor_id " +
                         "WHERE e.student_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
@@ -105,17 +103,19 @@ public class StudentService {
 
             ps.setInt(1, studentId);
 
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                list.add(new CourseEnrollment(
-                        rs.getInt("enrollment_id"),
-                        rs.getInt("section_id"),
-                        rs.getString("course_name"),
-                        rs.getString("instructor_fullname"),
-                        rs.getString("section_day"),
-                        rs.getString("section_time"),
-                        rs.getString("section_semester")
-                ));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    CourseEnrollment ce = new CourseEnrollment(
+                            rs.getInt("enrollment_id"),
+                            rs.getInt("section_id"),
+                            rs.getString("course_name"),
+                            rs.getString("instructor_fullname"),
+                            rs.getString("section_day"),
+                            rs.getString("section_time"),
+                            rs.getString("section_semester")
+                    );
+                    list.add(ce);
+                }
             }
 
         } catch (Exception e) {
@@ -125,34 +125,37 @@ public class StudentService {
         return list;
     }
 
-    // ✅ YENİ EKLENEN METOT — AddCourseFrame için section listesi
+    //ADD COURSE
+
     public List<SectionInfo> getAllSections() {
         List<SectionInfo> list = new ArrayList<>();
 
         String sql =
-                "SELECT sec.section_id, " +
-                        "c.course_name, " +
-                        "(i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
-                        "sec.section_day, " +
-                        "CONVERT(varchar(5), sec.section_time, 108) AS section_time, " +
-                        "sec.section_semester " +
+                "SELECT " +
+                        "    sec.section_id, " +
+                        "    c.course_name, " +
+                        "    (i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
+                        "    sec.section_day, " +
+                        "    CONVERT(VARCHAR(5), sec.section_time, 108) AS section_time, " +
+                        "    sec.section_semester " +
                         "FROM Section sec " +
-                        "JOIN Course c ON sec.course_id = c.course_id " +
-                        "JOIN Instructor i ON sec.instructor_id = i.instructor_id";
+                        "JOIN Course c      ON sec.course_id = c.course_id " +
+                        "JOIN Instructor i  ON sec.instructor_id = i.instructor_id";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                list.add(new SectionInfo(
+                SectionInfo s = new SectionInfo(
                         rs.getInt("section_id"),
                         rs.getString("course_name"),
                         rs.getString("instructor_fullname"),
                         rs.getString("section_day"),
                         rs.getString("section_time"),
                         rs.getString("section_semester")
-                ));
+                );
+                list.add(s);
             }
 
         } catch (Exception e) {
@@ -162,7 +165,7 @@ public class StudentService {
         return list;
     }
 
-    // Öğrenci → Section ekleme
+
     public boolean enrollStudentToSection(int studentId, int sectionId, String semester) {
         String sql =
                 "INSERT INTO Enrollment (student_id, section_id, grade, enrollment_semester) " +
@@ -183,7 +186,8 @@ public class StudentService {
         }
     }
 
-    // Ders bırakma
+    //DROP COURSE
+
     public boolean dropEnrollment(int enrollmentId) {
         String sql = "DELETE FROM Enrollment WHERE enrollment_id = ?";
 
@@ -199,4 +203,3 @@ public class StudentService {
         }
     }
 }
-

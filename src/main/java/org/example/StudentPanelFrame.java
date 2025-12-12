@@ -18,26 +18,26 @@ public class StudentPanelFrame extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Üst başlık
+        //Header
         JLabel lblTitle = new JLabel("Student Panel", SwingConstants.CENTER);
         lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
 
-        // Alt bilgi
+        //Footer
         JLabel lblInfo = new JLabel("Logged in as Student ID: " + studentId, SwingConstants.CENTER);
 
-        // Butonlar
+        //Buttons
         JButton btnMyCourses = new JButton("My Courses");
         JButton btnAddCourse = new JButton("Add Course");
         JButton btnDropCourse = new JButton("Drop Course");
         JButton btnLogout    = new JButton("Logout");
 
-        // --- ACTIONLAR ---
+        //Actions
         btnMyCourses.addActionListener(e -> openMyCourses());
         btnAddCourse.addActionListener(e -> openAddCourse());
         btnDropCourse.addActionListener(e -> openDropCourse());
         btnLogout.addActionListener(e -> logout());
 
-        // --- BUTON BOYUTU ---
+        //Button Size
         Dimension buttonSize = new Dimension(250, 50);
         btnMyCourses.setPreferredSize(buttonSize);
         btnAddCourse.setPreferredSize(buttonSize);
@@ -49,13 +49,13 @@ public class StudentPanelFrame extends JFrame {
         btnDropCourse.setMaximumSize(buttonSize);
         btnLogout.setMaximumSize(buttonSize);
 
-        // Yatay ortalama
+        // Horizontal Button
         btnMyCourses.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnAddCourse.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnDropCourse.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnLogout.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Dikey buton paneli
+        // Vertical Button
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
         buttonPanel.add(btnMyCourses);
@@ -66,15 +66,15 @@ public class StudentPanelFrame extends JFrame {
         buttonPanel.add(Box.createVerticalStrut(10));
         buttonPanel.add(btnLogout);
 
-        // Butonları hem yatay hem dikey ortalayan center panel
+        // Center Panel that Centers The Buttons both Horizontally and Vertically
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.add(buttonPanel);
 
-        // Ana layout
+        // Text and Button Positions
         setLayout(new BorderLayout(10, 10));
-        add(lblTitle, BorderLayout.NORTH);      // üstte
-        add(centerPanel, BorderLayout.CENTER);  // ortada butonlar
-        add(lblInfo, BorderLayout.SOUTH);       // altta
+        add(lblTitle, BorderLayout.NORTH);
+        add(centerPanel, BorderLayout.CENTER);
+        add(lblInfo, BorderLayout.SOUTH);
     }
 
     private void openMyCourses() {
@@ -90,7 +90,7 @@ public class StudentPanelFrame extends JFrame {
     }
 
     private void logout() {
-        dispose();   // paneli kapat
-        // istersen burada new LoginFrame().setVisible(true); diyebilirsin
+        dispose();
+
     }
 }

@@ -23,7 +23,7 @@ public class AddCourseFrame extends JFrame {
 
     private void initComponents() {
         setTitle("Add Course");
-        setSize(800, 400);
+        setSize(1000, 400);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -32,7 +32,10 @@ public class AddCourseFrame extends JFrame {
 
         String[] columns = {
                 "Section ID",
+                "Course ID",
                 "Course Name",
+                "Credit",
+                "Capacity",
                 "Instructor",
                 "Day",
                 "Time",
@@ -76,7 +79,10 @@ public class AddCourseFrame extends JFrame {
         for (StudentService.SectionInfo s : list) {
             tableModel.addRow(new Object[]{
                     s.sectionId,
+                    s.courseId,
                     s.courseName,
+                    s.credit,
+                    s.capacity,
                     s.instructorFullName,
                     s.day,
                     s.time,
@@ -94,12 +100,14 @@ public class AddCourseFrame extends JFrame {
         }
 
         int sectionId = (int) tableModel.getValueAt(row, 0);
-        String semester = (String) tableModel.getValueAt(row, 5);
+        String semester = (String) tableModel.getValueAt(row, 8);
 
-        int confirm = JOptionPane.showConfirmDialog(this,
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
                 "You are about to add this course. Are you sure?",
-                "Onay",
-                JOptionPane.YES_NO_OPTION);
+                "Confirm",
+                JOptionPane.YES_NO_OPTION
+        );
 
         if (confirm != JOptionPane.YES_OPTION) return;
 
@@ -107,8 +115,21 @@ public class AddCourseFrame extends JFrame {
 
         if (success) {
             JOptionPane.showMessageDialog(this, "Lesson added!");
+        } else if (studentService.getLastEnrollStatus()
+                == StudentService.EnrollStatus.ALREADY_ENROLLED) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Bu dersi zaten ekledin!",
+                    "Uyarı",
+                    JOptionPane.WARNING_MESSAGE
+            );
         } else {
-            JOptionPane.showMessageDialog(this, "Error occurred!", "ERROR", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Error occurred while adding the course.",
+                    "ERROR",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 }

@@ -30,7 +30,10 @@ public class MyCoursesFrame extends JFrame {
                 "Enrollment ID",
                 "Section ID",
                 "Course Name",
+                "Credit",
                 "Instructor",
+                "Instructor Email",
+                "Office",
                 "Day",
                 "Time",
                 "Semester"
@@ -76,7 +79,10 @@ public class MyCoursesFrame extends JFrame {
                     ce.enrollmentId,
                     ce.sectionId,
                     ce.courseName,
+                    ce.credit,
                     ce.instructorFullName,
+                    ce.instructorEmail,
+                    ce.office,
                     ce.day,
                     ce.time,
                     ce.semester

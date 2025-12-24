@@ -6,7 +6,22 @@ import java.util.List;
 
 public class StudentService {
 
+    // UI mesajı için enroll sonucunu tutacağız
+    public enum EnrollStatus {
+        SUCCESS,
+        ALREADY_ENROLLED,
+        ERROR
+    }
 
+    private EnrollStatus lastEnrollStatus = EnrollStatus.SUCCESS;
+
+    public EnrollStatus getLastEnrollStatus() {
+        return lastEnrollStatus;
+    }
+
+    // =========================
+    // LOGIN
+    // =========================
     public int login(int studentId, String password) {
 
         String sql = "SELECT student_id FROM Student " +
@@ -31,12 +46,76 @@ public class StudentService {
         return -1;
     }
 
+    // =========================
+    // STUDENT INFORMATION
+    // =========================
+    public static class StudentInfo {
+        public String name;
+        public String surname;
+        public String email;
+        public Date birthdate;
+        public Integer enrollmentYear;
+        public String departmentName;
 
+        public StudentInfo(String name, String surname, String email,
+                           Date birthdate, Integer enrollmentYear, String departmentName) {
+            this.name = name;
+            this.surname = surname;
+            this.email = email;
+            this.birthdate = birthdate;
+            this.enrollmentYear = enrollmentYear;
+            this.departmentName = departmentName;
+        }
+    }
+
+    public StudentInfo getStudentInfoById(int studentId) {
+        String sql = "SELECT \n" +
+                "    s.student_name,\n" +
+                "    s.student_surname,\n" +
+                "    s.student_email,\n" +
+                "    s.birthdate,\n" +
+                "    s.enrollment_year,\n" +
+                "    d.department_name\n" +
+                "FROM Student s\n" +
+                "LEFT JOIN Department d ON s.department_id = d.department_id\n" +
+                "WHERE s.student_id = ?\n";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, studentId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new StudentInfo(
+                            rs.getString("student_name"),
+                            rs.getString("student_surname"),
+                            rs.getString("student_email"),
+                            rs.getDate("birthdate"),
+                            (Integer) rs.getObject("enrollment_year"),
+                            rs.getString("department_name")
+                    );
+
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    // =========================
+    // MODELS
+    // =========================
     public static class CourseEnrollment {
         public int enrollmentId;
         public int sectionId;
         public String courseName;
+        public int credit;
         public String instructorFullName;
+        public String instructorEmail;
+        public String office;
         public String day;
         public String time;
         public String semester;
@@ -44,36 +123,51 @@ public class StudentService {
         public CourseEnrollment(int enrollmentId,
                                 int sectionId,
                                 String courseName,
+                                int credit,
                                 String instructorFullName,
+                                String instructorEmail,
+                                String office,
                                 String day,
                                 String time,
                                 String semester) {
             this.enrollmentId = enrollmentId;
             this.sectionId = sectionId;
             this.courseName = courseName;
+            this.credit = credit;
             this.instructorFullName = instructorFullName;
+            this.instructorEmail = instructorEmail;
+            this.office = office;
             this.day = day;
             this.time = time;
-            this.semester = semester;
+            this.semester = semester; // ✅ EKSİKTİ, EKLENDİ
         }
     }
 
     public static class SectionInfo {
         public int sectionId;
+        public int courseId;
         public String courseName;
+        public int credit;
+        public int capacity;
         public String instructorFullName;
         public String day;
         public String time;
         public String semester;
 
         public SectionInfo(int sectionId,
+                           int courseId,
                            String courseName,
+                           int credit,
+                           int capacity,
                            String instructorFullName,
                            String day,
                            String time,
                            String semester) {
             this.sectionId = sectionId;
+            this.courseId = courseId;
             this.courseName = courseName;
+            this.credit = credit;
+            this.capacity = capacity;
             this.instructorFullName = instructorFullName;
             this.day = day;
             this.time = time;
@@ -81,21 +175,28 @@ public class StudentService {
         }
     }
 
+    // =========================
+    // MY COURSES
+    // =========================
     public List<CourseEnrollment> getCoursesByStudentId(int studentId) {
         List<CourseEnrollment> list = new ArrayList<>();
+
         String sql =
                 "SELECT " +
-                        "    e.enrollment_id, " +
-                        "    sec.section_id, " +
-                        "    c.course_name, " +
-                        "    (i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
-                        "    sec.section_day, " +
-                        "    CONVERT(VARCHAR(5), sec.section_time, 108) AS section_time, " +
-                        "    sec.section_semester " +
+                        " e.enrollment_id, " +
+                        " sec.section_id, " +
+                        " c.course_name, " +
+                        " c.credit, " +
+                        " (i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
+                        " i.instructor_email, " +
+                        " i.office, " +
+                        " sec.section_day, " +
+                        " CONVERT(VARCHAR(5), sec.section_time, 108) AS section_time, " +
+                        " sec.section_semester AS section_semester " +  // alias garanti
                         "FROM Enrollment e " +
-                        "JOIN Section sec   ON e.section_id = sec.section_id " +
-                        "JOIN Course c      ON sec.course_id = c.course_id " +
-                        "JOIN Instructor i  ON sec.instructor_id = i.instructor_id " +
+                        "JOIN Section sec ON e.section_id = sec.section_id " +
+                        "JOIN Course c ON sec.course_id = c.course_id " +
+                        "JOIN Instructor i ON sec.instructor_id = i.instructor_id " +
                         "WHERE e.student_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
@@ -109,10 +210,13 @@ public class StudentService {
                             rs.getInt("enrollment_id"),
                             rs.getInt("section_id"),
                             rs.getString("course_name"),
+                            rs.getInt("credit"),
                             rs.getString("instructor_fullname"),
+                            rs.getString("instructor_email"),
+                            rs.getString("office"),
                             rs.getString("section_day"),
                             rs.getString("section_time"),
-                            rs.getString("section_semester")
+                            rs.getString("section_semester")   // ✅ artık kesin var
                     );
                     list.add(ce);
                 }
@@ -125,15 +229,20 @@ public class StudentService {
         return list;
     }
 
-    //ADD COURSE
 
+    // =========================
+    // ADD COURSE
+    // =========================
     public List<SectionInfo> getAllSections() {
         List<SectionInfo> list = new ArrayList<>();
 
         String sql =
                 "SELECT " +
                         "    sec.section_id, " +
+                        "    c.course_id, " +
                         "    c.course_name, " +
+                        "    c.credit, " +
+                        "    sec.capacity, " +
                         "    (i.instructor_name + ' ' + i.instructor_surname) AS instructor_fullname, " +
                         "    sec.section_day, " +
                         "    CONVERT(VARCHAR(5), sec.section_time, 108) AS section_time, " +
@@ -149,7 +258,10 @@ public class StudentService {
             while (rs.next()) {
                 SectionInfo s = new SectionInfo(
                         rs.getInt("section_id"),
+                        rs.getInt("course_id"),
                         rs.getString("course_name"),
+                        rs.getInt("credit"),
+                        rs.getInt("capacity"),
                         rs.getString("instructor_fullname"),
                         rs.getString("section_day"),
                         rs.getString("section_time"),
@@ -165,7 +277,10 @@ public class StudentService {
         return list;
     }
 
-
+    /**
+     * UNIQUE(student_id, section_id) ihlali olursa:
+     * lastEnrollStatus = ALREADY_ENROLLED
+     */
     public boolean enrollStudentToSection(int studentId, int sectionId, String semester) {
         String sql =
                 "INSERT INTO Enrollment (student_id, section_id, grade, enrollment_semester) " +
@@ -178,16 +293,37 @@ public class StudentService {
             ps.setInt(2, sectionId);
             ps.setString(3, semester);
 
-            return ps.executeUpdate() == 1;
+            int affected = ps.executeUpdate();
+            if (affected == 1) {
+                lastEnrollStatus = EnrollStatus.SUCCESS;
+                return true;
+            } else {
+                lastEnrollStatus = EnrollStatus.ERROR;
+                return false;
+            }
+
+        } catch (SQLException ex) {
+            int code = ex.getErrorCode();
+            // SQL Server UNIQUE ihlali: 2627 (constraint) / 2601 (unique index)
+            if (code == 2627 || code == 2601) {
+                lastEnrollStatus = EnrollStatus.ALREADY_ENROLLED;
+                return false;
+            }
+
+            ex.printStackTrace();
+            lastEnrollStatus = EnrollStatus.ERROR;
+            return false;
 
         } catch (Exception e) {
             e.printStackTrace();
+            lastEnrollStatus = EnrollStatus.ERROR;
             return false;
         }
     }
 
-    //DROP COURSE
-
+    // =========================
+    // DROP COURSE
+    // =========================
     public boolean dropEnrollment(int enrollmentId) {
         String sql = "DELETE FROM Enrollment WHERE enrollment_id = ?";
 

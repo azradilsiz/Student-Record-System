@@ -21,9 +21,9 @@ public class DBConnection {
     public static void main(String[] args) {
         try (Connection conn = getConnection()) {
             if (conn != null) {
-                System.out.println("Java → SQL Server bağlantısı BAŞARILI!");
+                System.out.println("Java → SQL Server connection SUCCESSFUL!");
             } else {
-                System.out.println("Bağlantı BAŞARISIZ!");
+                System.out.println("Connection FAILED!");
             }
         } catch (Exception e) {
             e.printStackTrace();

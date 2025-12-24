@@ -105,7 +105,6 @@ public class LoginFrame extends JFrame {
             if (result != -1) {
                 JOptionPane.showMessageDialog(this, "Login successful!");
 
-                // 🔹 4) Başarılı login → listener'a haber ver
                 if (loginSuccessListener != null) {
                     loginSuccessListener.onLoginSuccess(result);
                 }

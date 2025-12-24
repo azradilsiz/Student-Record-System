@@ -5,84 +5,75 @@ import java.awt.*;
 
 public class StudentPanelFrame extends JFrame {
 
-    private final int studentId;
+    private final int studentId; // ID of the currently logged-in student
 
     public StudentPanelFrame(int studentId) {
         this.studentId = studentId;
-        initComponents();
+        initComponents(); // Initialize all UI components
     }
 
     private void initComponents() {
+        // Frame settings
         setTitle("Student Panel - ID: " + studentId);
         setSize(500, 400);
-        setLocationRelativeTo(null);
+        setLocationRelativeTo(null); // Center the window on screen
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Header
+        // Header title label
         JLabel lblTitle = new JLabel("Student Panel", SwingConstants.CENTER);
         lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
 
-        // Footer
+        // Footer label showing logged-in student information
         JLabel lblInfo = new JLabel("Logged in as Student ID: " + studentId, SwingConstants.CENTER);
 
-        // Buttons
+        // Main action buttons
         JButton btnStudentInfo = new JButton("Student Information");
         JButton btnMyCourses = new JButton("My Courses");
         JButton btnAddCourse = new JButton("Add Course");
         JButton btnDropCourse = new JButton("Drop Course");
         JButton btnLogout = new JButton("Logout");
 
-        // Actions
-        btnStudentInfo.addActionListener(e -> new StudentInformation(studentId).setVisible(true));
+        // Button actions (open related screens)
+        btnStudentInfo.addActionListener(e ->
+                new StudentInformation(studentId).setVisible(true)
+        );
+
         btnMyCourses.addActionListener(e -> openMyCourses());
         btnAddCourse.addActionListener(e -> openAddCourse());
         btnDropCourse.addActionListener(e -> openDropCourse());
         btnLogout.addActionListener(e -> logout());
 
-        // Button Size
+        // Set consistent button size
         Dimension buttonSize = new Dimension(250, 50);
-        btnStudentInfo.setPreferredSize(buttonSize);
-        btnMyCourses.setPreferredSize(buttonSize);
-        btnAddCourse.setPreferredSize(buttonSize);
-        btnDropCourse.setPreferredSize(buttonSize);
-        btnLogout.setPreferredSize(buttonSize);
+        JButton[] buttons = {
+                btnStudentInfo, btnMyCourses, btnAddCourse, btnDropCourse, btnLogout
+        };
 
-        btnStudentInfo.setMaximumSize(buttonSize);
-        btnMyCourses.setMaximumSize(buttonSize);
-        btnAddCourse.setMaximumSize(buttonSize);
-        btnDropCourse.setMaximumSize(buttonSize);
-        btnLogout.setMaximumSize(buttonSize);
+        for (JButton button : buttons) {
+            button.setPreferredSize(buttonSize);
+            button.setMaximumSize(buttonSize);
+            button.setAlignmentX(Component.CENTER_ALIGNMENT);
+        }
 
-        // Alignment (Center)
-        btnStudentInfo.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnMyCourses.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnAddCourse.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnDropCourse.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnLogout.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        // Vertical Button Panel
+        // Vertical layout for buttons
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
 
         buttonPanel.add(btnStudentInfo);
         buttonPanel.add(Box.createVerticalStrut(10));
-
         buttonPanel.add(btnMyCourses);
         buttonPanel.add(Box.createVerticalStrut(10));
-
         buttonPanel.add(btnAddCourse);
         buttonPanel.add(Box.createVerticalStrut(10));
-
         buttonPanel.add(btnDropCourse);
         buttonPanel.add(Box.createVerticalStrut(10));
-
         buttonPanel.add(btnLogout);
 
-        // Center Panel
+        // Center panel to keep buttons aligned
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.add(buttonPanel);
 
-        // Layout
+        // Frame layout
         setLayout(new BorderLayout(10, 10));
         add(lblTitle, BorderLayout.NORTH);
         add(centerPanel, BorderLayout.CENTER);
@@ -90,21 +81,25 @@ public class StudentPanelFrame extends JFrame {
     }
 
     private void openMyCourses() {
+        // Open "My Courses" screen
         new MyCoursesFrame(studentId).setVisible(true);
     }
 
     private void openAddCourse() {
+        // Open "Add Course" screen
         new AddCourseFrame(studentId).setVisible(true);
     }
 
     private void openDropCourse() {
+        // Open "Drop Course" screen
         new DropCourseFrame(studentId).setVisible(true);
     }
 
     private void logout() {
+        // Close the student panel
         dispose();
-        // İstersen login ekranına geri döndür:
+
+        // Optional: redirect back to login screen
         // new LoginFrame().setVisible(true);
     }
 }
-

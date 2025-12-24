@@ -7,7 +7,10 @@ import java.util.List;
 
 public class AddCourseFrame extends JFrame {
 
+    // Logged-in student's ID
     private final int studentId;
+
+    // Service class used to communicate with the database
     private final StudentService studentService;
 
     private JTable table;
@@ -21,6 +24,7 @@ public class AddCourseFrame extends JFrame {
         loadSections();
     }
 
+    // Initializes all UI components of the frame
     private void initComponents() {
         setTitle("Add Course");
         setSize(1000, 400);
@@ -30,6 +34,7 @@ public class AddCourseFrame extends JFrame {
         JLabel titleLabel = new JLabel("Select a Section to Enroll", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
 
+        // Table column headers
         String[] columns = {
                 "Section ID",
                 "Course ID",
@@ -42,6 +47,7 @@ public class AddCourseFrame extends JFrame {
                 "Semester"
         };
 
+        // Table model where cells are not editable by the user
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
@@ -71,6 +77,7 @@ public class AddCourseFrame extends JFrame {
         add(bottom, BorderLayout.SOUTH);
     }
 
+    // Loads all available sections from the database into the table
     private void loadSections() {
         tableModel.setRowCount(0);
 
@@ -91,11 +98,12 @@ public class AddCourseFrame extends JFrame {
         }
     }
 
+    // Handles the course enrollment process for the selected section
     private void onAddSelectedCourse() {
         int row = table.getSelectedRow();
 
         if (row == -1) {
-            JOptionPane.showMessageDialog(this, "You have to choose a course!");
+            JOptionPane.showMessageDialog(this, "You must select a course first.");
             return;
         }
 
@@ -104,8 +112,8 @@ public class AddCourseFrame extends JFrame {
 
         int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "You are about to add this course. Are you sure?",
-                "Confirm",
+                "You are about to enroll in this course. Do you want to continue?",
+                "Confirmation",
                 JOptionPane.YES_NO_OPTION
         );
 
@@ -114,20 +122,20 @@ public class AddCourseFrame extends JFrame {
         boolean success = studentService.enrollStudentToSection(studentId, sectionId, semester);
 
         if (success) {
-            JOptionPane.showMessageDialog(this, "Lesson added!");
+            JOptionPane.showMessageDialog(this, "Course successfully added.");
         } else if (studentService.getLastEnrollStatus()
                 == StudentService.EnrollStatus.ALREADY_ENROLLED) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Bu dersi zaten ekledin!",
-                    "Uyarı",
+                    "You are already enrolled in this course.",
+                    "Warning",
                     JOptionPane.WARNING_MESSAGE
             );
         } else {
             JOptionPane.showMessageDialog(
                     this,
-                    "Error occurred while adding the course.",
-                    "ERROR",
+                    "An error occurred while enrolling in the course.",
+                    "Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }

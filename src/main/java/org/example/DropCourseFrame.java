@@ -40,7 +40,7 @@ public class DropCourseFrame extends JFrame {
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;   // sadece okunur
+                return false;
             }
         };
 
@@ -104,7 +104,7 @@ public class DropCourseFrame extends JFrame {
 
         int confirm = JOptionPane.showConfirmDialog(this,
                 "You are about to drop this course. Are you sure?",
-                "Onay",
+                "Approve",
                 JOptionPane.YES_NO_OPTION);
 
         if (confirm != JOptionPane.YES_OPTION) {

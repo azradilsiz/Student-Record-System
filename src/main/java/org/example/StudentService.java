@@ -6,7 +6,7 @@ import java.util.List;
 
 public class StudentService {
 
-    // UI mesajı için enroll sonucunu tutacağız
+    // Keep the enroll result for the UI message
     public enum EnrollStatus {
         SUCCESS,
         ALREADY_ENROLLED,
@@ -19,9 +19,8 @@ public class StudentService {
         return lastEnrollStatus;
     }
 
-    // =========================
+
     // LOGIN
-    // =========================
     public int login(int studentId, String password) {
 
         String sql = "SELECT student_id FROM Student " +
@@ -46,9 +45,7 @@ public class StudentService {
         return -1;
     }
 
-    // =========================
     // STUDENT INFORMATION
-    // =========================
     public static class StudentInfo {
         public String name;
         public String surname;
@@ -105,9 +102,7 @@ public class StudentService {
         return null;
     }
 
-    // =========================
     // MODELS
-    // =========================
     public static class CourseEnrollment {
         public int enrollmentId;
         public int sectionId;
@@ -139,7 +134,7 @@ public class StudentService {
             this.office = office;
             this.day = day;
             this.time = time;
-            this.semester = semester; // ✅ EKSİKTİ, EKLENDİ
+            this.semester = semester;
         }
     }
 
@@ -175,9 +170,7 @@ public class StudentService {
         }
     }
 
-    // =========================
     // MY COURSES
-    // =========================
     public List<CourseEnrollment> getCoursesByStudentId(int studentId) {
         List<CourseEnrollment> list = new ArrayList<>();
 
@@ -192,7 +185,7 @@ public class StudentService {
                         " i.office, " +
                         " sec.section_day, " +
                         " CONVERT(VARCHAR(5), sec.section_time, 108) AS section_time, " +
-                        " sec.section_semester AS section_semester " +  // alias garanti
+                        " sec.section_semester AS section_semester " +
                         "FROM Enrollment e " +
                         "JOIN Section sec ON e.section_id = sec.section_id " +
                         "JOIN Course c ON sec.course_id = c.course_id " +
@@ -216,7 +209,7 @@ public class StudentService {
                             rs.getString("office"),
                             rs.getString("section_day"),
                             rs.getString("section_time"),
-                            rs.getString("section_semester")   // ✅ artık kesin var
+                            rs.getString("section_semester")
                     );
                     list.add(ce);
                 }
@@ -230,9 +223,7 @@ public class StudentService {
     }
 
 
-    // =========================
     // ADD COURSE
-    // =========================
     public List<SectionInfo> getAllSections() {
         List<SectionInfo> list = new ArrayList<>();
 
@@ -277,10 +268,6 @@ public class StudentService {
         return list;
     }
 
-    /**
-     * UNIQUE(student_id, section_id) ihlali olursa:
-     * lastEnrollStatus = ALREADY_ENROLLED
-     */
     public boolean enrollStudentToSection(int studentId, int sectionId, String semester) {
         String sql =
                 "INSERT INTO Enrollment (student_id, section_id, grade, enrollment_semester) " +
@@ -304,7 +291,7 @@ public class StudentService {
 
         } catch (SQLException ex) {
             int code = ex.getErrorCode();
-            // SQL Server UNIQUE ihlali: 2627 (constraint) / 2601 (unique index)
+            //SQL Server UNIQUE violation: 2627 (constraint) / 2601 (unique index)
             if (code == 2627 || code == 2601) {
                 lastEnrollStatus = EnrollStatus.ALREADY_ENROLLED;
                 return false;
@@ -321,9 +308,8 @@ public class StudentService {
         }
     }
 
-    // =========================
+
     // DROP COURSE
-    // =========================
     public boolean dropEnrollment(int enrollmentId) {
         String sql = "DELETE FROM Enrollment WHERE enrollment_id = ?";
 

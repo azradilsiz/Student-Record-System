@@ -61,7 +61,8 @@ CREATE TABLE Enrollment (
     grade VARCHAR(5) NULL,
     enrollment_semester VARCHAR(20) NOT NULL,
     FOREIGN KEY (student_id) REFERENCES Student(student_id),
-    FOREIGN KEY (section_id) REFERENCES Section(section_id)
+    FOREIGN KEY (section_id) REFERENCES Section(section_id),
+    UNIQUE (student_id, section_id)
 );
 
 INSERT INTO Student (student_id, student_name, student_surname, student_email, student_password, birthdate, department_id, enrollment_year)

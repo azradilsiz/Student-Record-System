@@ -7,27 +7,35 @@ import java.util.List;
 
 public class MyCoursesFrame extends JFrame {
 
-    private final int studentId;               // Logged-in student's ID (used to fetch their enrollments)
-    private final StudentService studentService; // Service layer for pulling course/enrollment data from DB
-    private JTable table;                      // Table UI component
-    private DefaultTableModel tableModel;      // Table model that holds row/column data
+    // Giriş yapmış olan öğrencinin ID bilgisi
+    private final int studentId;
 
+    // Ders ve kayıt bilgilerini veritabanından almak için servis katmanı
+    private final StudentService studentService;
+
+    // Derslerin listeleneceği tablo bileşeni
+    private JTable table;
+
+    // Tablo satır ve sütun verilerini tutan model
+    private DefaultTableModel tableModel;
+
+    // Constructor
     public MyCoursesFrame(int studentId) {
         this.studentId = studentId;
         this.studentService = new StudentService();
 
-        initComponents(); // Build UI components (table, buttons, layout)
-        loadCourses();    // Load student's courses into the table initially
+        initComponents(); // Arayüz bileşenlerini oluştur
+        loadCourses();    // Öğrencinin derslerini tabloya yükle
     }
 
     private void initComponents() {
-        // Basic frame settings
+        // Frame temel ayarları
         setTitle("My Courses - Student ID: " + studentId);
-        setSize(800, 400);
-        setLocationRelativeTo(null); // Center the window on screen
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE); // Close only this window (do not exit the whole app)
+        setSize(1000, 600);
+        setLocationRelativeTo(null); // Pencereyi ekranın ortasına yerleştir
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE); // Sadece bu pencereyi kapat
 
-        // Column names for the table
+        // Tablo sütun başlıkları
         String[] columnNames = {
                 "Enrollment ID",
                 "Section ID",
@@ -41,36 +49,34 @@ public class MyCoursesFrame extends JFrame {
                 "Semester"
         };
 
-        // Create table model (0 rows at start), and make the table read-only
+        // Tablo modeli
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Table is read-only
+                return false; // Tablo sadece okunabilir
             }
         };
 
-        // Create JTable and attach it to a scroll pane
+        // JTable oluştur ve scroll pane içine ekle
         table = new JTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(table);
 
-        // Page title label
+        // Sayfa başlığı
         JLabel titleLabel = new JLabel("My Courses", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 22));
 
-        // Refresh button re-fetches the data and re-fills the table
         JButton refreshButton = new JButton("Refresh");
         refreshButton.addActionListener(e -> loadCourses());
 
-        // Close button just closes this frame
         JButton closeButton = new JButton("Close");
         closeButton.addActionListener(e -> dispose());
 
-        // Bottom panel for buttons
+        // Alt panel
         JPanel bottomPanel = new JPanel();
         bottomPanel.add(refreshButton);
         bottomPanel.add(closeButton);
 
-        // Layout setup
+        // Genel yerleşim düzeni
         setLayout(new BorderLayout());
         add(titleLabel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
@@ -78,14 +84,14 @@ public class MyCoursesFrame extends JFrame {
     }
 
     private void loadCourses() {
-        // Clear existing rows before reloading (prevents duplicates)
+        // Mevcut satırları temizle
         tableModel.setRowCount(0);
 
-        // Get course enrollments for this student from the service layer
+        // Öğrencinin aldığı dersleri servis katmanından al
         List<StudentService.CourseEnrollment> list =
                 studentService.getCoursesByStudentId(studentId);
 
-        // Add each enrollment as a row in the table
+        // Her dersi tabloya satır olarak ekle
         for (StudentService.CourseEnrollment ce : list) {
             Object[] row = {
                     ce.enrollmentId,

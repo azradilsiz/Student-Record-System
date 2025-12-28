@@ -6,21 +6,22 @@ import java.util.List;
 
 public class StudentService {
 
-    // Keep the enroll result for the UI message
+    // UI tarafında mesaj göstermek için kayıt sonucunu tutar
     public enum EnrollStatus {
-        SUCCESS,
-        ALREADY_ENROLLED,
-        ERROR
+        SUCCESS,            // Başarılı
+        ALREADY_ENROLLED,   // Daha önce kayıtlı
+        ERROR               // Hata oluştu
     }
 
+    // Son kayıt işleminin durumunu tutar
     private EnrollStatus lastEnrollStatus = EnrollStatus.SUCCESS;
 
+    // Son kayıt durumunu döndürür
     public EnrollStatus getLastEnrollStatus() {
         return lastEnrollStatus;
     }
 
-
-    // LOGIN
+    //LOGIN
     public int login(int studentId, String password) {
 
         String sql = "SELECT student_id FROM Student " +
@@ -29,10 +30,12 @@ public class StudentService {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
+            // Parametreleri ayarla
             ps.setInt(1, studentId);
             ps.setString(2, password);
 
             try (ResultSet rs = ps.executeQuery()) {
+                // Eğer kayıt varsa öğrenci ID döndür
                 if (rs.next()) {
                     return rs.getInt("student_id");
                 }
@@ -41,11 +44,10 @@ public class StudentService {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
         return -1;
     }
 
-    // STUDENT INFORMATION
+    //STUDENT INFORMATION
     public static class StudentInfo {
         public String name;
         public String surname;
@@ -65,6 +67,7 @@ public class StudentService {
         }
     }
 
+    // Öğrenci ID’ye göre öğrenci bilgilerini getirir
     public StudentInfo getStudentInfoById(int studentId) {
         String sql = "SELECT \n" +
                 "    s.student_name,\n" +
@@ -83,6 +86,7 @@ public class StudentService {
             ps.setInt(1, studentId);
 
             try (ResultSet rs = ps.executeQuery()) {
+                // Kayıt bulunduysa StudentInfo nesnesi oluştur
                 if (rs.next()) {
                     return new StudentInfo(
                             rs.getString("student_name"),
@@ -92,17 +96,17 @@ public class StudentService {
                             (Integer) rs.getObject("enrollment_year"),
                             rs.getString("department_name")
                     );
-
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
 
+        // Öğrenci bulunamazsa
         return null;
     }
 
-    // MODELS
+    // Öğrencinin aldığı ders bilgilerini tutan model
     public static class CourseEnrollment {
         public int enrollmentId;
         public int sectionId;
@@ -138,6 +142,7 @@ public class StudentService {
         }
     }
 
+    // Ders section bilgilerini tutan model
     public static class SectionInfo {
         public int sectionId;
         public int courseId;
@@ -170,7 +175,7 @@ public class StudentService {
         }
     }
 
-    // MY COURSES
+    //MY COURSES
     public List<CourseEnrollment> getCoursesByStudentId(int studentId) {
         List<CourseEnrollment> list = new ArrayList<>();
 
@@ -198,6 +203,7 @@ public class StudentService {
             ps.setInt(1, studentId);
 
             try (ResultSet rs = ps.executeQuery()) {
+                // Sonuçları listeye ekle
                 while (rs.next()) {
                     CourseEnrollment ce = new CourseEnrollment(
                             rs.getInt("enrollment_id"),
@@ -222,8 +228,7 @@ public class StudentService {
         return list;
     }
 
-
-    // ADD COURSE
+    //ADD COURSE
     public List<SectionInfo> getAllSections() {
         List<SectionInfo> list = new ArrayList<>();
 
@@ -268,6 +273,7 @@ public class StudentService {
         return list;
     }
 
+    // Öğrenciyi seçilen section’a kaydeder
     public boolean enrollStudentToSection(int studentId, int sectionId, String semester) {
         String sql =
                 "INSERT INTO Enrollment (student_id, section_id, grade, enrollment_semester) " +
@@ -291,7 +297,8 @@ public class StudentService {
 
         } catch (SQLException ex) {
             int code = ex.getErrorCode();
-            //SQL Server UNIQUE violation: 2627 (constraint) / 2601 (unique index)
+            // SQL Server UNIQUE ihlali:
+            // 2627 (constraint) / 2601 (unique index)
             if (code == 2627 || code == 2601) {
                 lastEnrollStatus = EnrollStatus.ALREADY_ENROLLED;
                 return false;
@@ -308,8 +315,7 @@ public class StudentService {
         }
     }
 
-
-    // DROP COURSE
+    //DROP COURSE
     public boolean dropEnrollment(int enrollmentId) {
         String sql = "DELETE FROM Enrollment WHERE enrollment_id = ?";
 

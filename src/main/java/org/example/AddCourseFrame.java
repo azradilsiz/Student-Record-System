@@ -7,10 +7,10 @@ import java.util.List;
 
 public class AddCourseFrame extends JFrame {
 
-    // Logged-in student's ID
+    // Giriş yapmış öğrencinin ID bilgisi
     private final int studentId;
 
-    // Service class used to communicate with the database
+    // Veritabanı ile iletişim kurmak için kullanılan servis sınıfı
     private final StudentService studentService;
 
     private JTable table;
@@ -24,7 +24,7 @@ public class AddCourseFrame extends JFrame {
         loadSections();
     }
 
-    // Initializes all UI components of the frame
+    // Frame içindeki tüm arayüz bileşenlerini başlatır
     private void initComponents() {
         setTitle("Add Course");
         setSize(1000, 400);
@@ -34,7 +34,7 @@ public class AddCourseFrame extends JFrame {
         JLabel titleLabel = new JLabel("Select a Section to Enroll", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
 
-        // Table column headers
+        // Tablo sütun başlıkları
         String[] columns = {
                 "Section ID",
                 "Course ID",
@@ -47,7 +47,7 @@ public class AddCourseFrame extends JFrame {
                 "Semester"
         };
 
-        // Table model where cells are not editable by the user
+        // Kullanıcının hücreleri düzenleyemeyeceği tablo modeli
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
@@ -77,7 +77,7 @@ public class AddCourseFrame extends JFrame {
         add(bottom, BorderLayout.SOUTH);
     }
 
-    // Loads all available sections from the database into the table
+    // Veritabanındaki tüm uygun ders şubelerini tabloya yükler
     private void loadSections() {
         tableModel.setRowCount(0);
 
@@ -98,7 +98,7 @@ public class AddCourseFrame extends JFrame {
         }
     }
 
-    // Handles the course enrollment process for the selected section
+    // Seçilen ders şubesi için kayıt (enrollment) işlemini gerçekleştirir
     private void onAddSelectedCourse() {
         int row = table.getSelectedRow();
 

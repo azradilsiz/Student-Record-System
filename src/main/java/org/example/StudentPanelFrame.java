@@ -5,45 +5,48 @@ import java.awt.*;
 
 public class StudentPanelFrame extends JFrame {
 
-    private final int studentId; // ID of the currently logged-in student
+    // Giriş yapmış olan öğrencinin ID bilgisi
+    private final int studentId;
 
+    // Constructor
     public StudentPanelFrame(int studentId) {
         this.studentId = studentId;
-        initComponents(); // Initialize all UI components
+        initComponents(); // Tüm arayüz bileşenlerini başlat
     }
 
     private void initComponents() {
-        // Frame settings
         setTitle("Student Panel - ID: " + studentId);
         setSize(500, 400);
-        setLocationRelativeTo(null); // Center the window on screen
+        setLocationRelativeTo(null); // Pencereyi ekranın ortasına yerleştir
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Header title label
+        //ÜST BAŞLIK
         JLabel lblTitle = new JLabel("Student Panel", SwingConstants.CENTER);
         lblTitle.setFont(new Font("Arial", Font.BOLD, 22));
 
-        // Footer label showing logged-in student information
+        //ALT BİLGİ
+        // Giriş yapan öğrencinin ID bilgisini gösterir
         JLabel lblInfo = new JLabel("Logged in as Student ID: " + studentId, SwingConstants.CENTER);
 
-        // Main action buttons
         JButton btnStudentInfo = new JButton("Student Information");
         JButton btnMyCourses = new JButton("My Courses");
         JButton btnAddCourse = new JButton("Add Course");
         JButton btnDropCourse = new JButton("Drop Course");
         JButton btnLogout = new JButton("Logout");
 
-        // Button actions (open related screens)
+        //Buton aksiyonları
+        // Öğrenci bilgileri ekranını açar
         btnStudentInfo.addActionListener(e ->
                 new StudentInformation(studentId).setVisible(true)
         );
 
+        // Diğer ekranları açan butonlar
         btnMyCourses.addActionListener(e -> openMyCourses());
         btnAddCourse.addActionListener(e -> openAddCourse());
         btnDropCourse.addActionListener(e -> openDropCourse());
         btnLogout.addActionListener(e -> logout());
 
-        // Set consistent button size
+        //Buton boyutlarını sabitle
         Dimension buttonSize = new Dimension(250, 50);
         JButton[] buttons = {
                 btnStudentInfo, btnMyCourses, btnAddCourse, btnDropCourse, btnLogout
@@ -55,7 +58,7 @@ public class StudentPanelFrame extends JFrame {
             button.setAlignmentX(Component.CENTER_ALIGNMENT);
         }
 
-        // Vertical layout for buttons
+        //Buton için dikey düzen
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
 
@@ -69,37 +72,35 @@ public class StudentPanelFrame extends JFrame {
         buttonPanel.add(Box.createVerticalStrut(10));
         buttonPanel.add(btnLogout);
 
-        // Center panel to keep buttons aligned
+        //BUTONLARI ORTALAYAN PANEL
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.add(buttonPanel);
 
-        // Frame layout
         setLayout(new BorderLayout(10, 10));
         add(lblTitle, BorderLayout.NORTH);
         add(centerPanel, BorderLayout.CENTER);
         add(lblInfo, BorderLayout.SOUTH);
     }
 
+    //My Courses ekranını açar
     private void openMyCourses() {
-        // Open "My Courses" screen
         new MyCoursesFrame(studentId).setVisible(true);
     }
 
+    //Add Course ekranını açar
     private void openAddCourse() {
-        // Open "Add Course" screen
         new AddCourseFrame(studentId).setVisible(true);
     }
 
+    //Drop Course ekranını açar
     private void openDropCourse() {
-        // Open "Drop Course" screen
         new DropCourseFrame(studentId).setVisible(true);
     }
 
+    //Çıkış işlemi
     private void logout() {
-        // Close the student panel
+        // Öğrenci panelini kapat
         dispose();
 
-        // Optional: redirect back to login screen
-        // new LoginFrame().setVisible(true);
     }
 }

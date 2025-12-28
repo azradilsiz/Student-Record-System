@@ -6,10 +6,13 @@ import java.text.SimpleDateFormat;
 
 public class StudentInformation extends JFrame {
 
-    private final int studentId;                 // Selected student's ID
-    private final StudentService studentService; // Service layer to fetch student info from database
+    // Seçilen öğrencinin ID bilgisi
+    private final int studentId;
 
-    // Labels used to display student information values
+    // Öğrenci bilgilerini veritabanından almak için servis katmanı
+    private final StudentService studentService;
+
+    // Öğrenci bilgilerini göstermek için kullanılan label'lar
     private JLabel lblDepartmentValue;
     private JLabel lblNameValue;
     private JLabel lblSurnameValue;
@@ -17,32 +20,33 @@ public class StudentInformation extends JFrame {
     private JLabel lblBirthdateValue;
     private JLabel lblEnrollmentYearValue;
 
+    // Constructor
     public StudentInformation(int studentId) {
         this.studentId = studentId;
         this.studentService = new StudentService();
 
-        initComponents();   // Initialize UI components
-        loadStudentInfo();  // Load student data into labels
+        initComponents();   // Arayüz bileşenlerini oluştur
+        loadStudentInfo();  // Öğrenci bilgilerini yükle
     }
 
     private void initComponents() {
-        // Frame settings
+        // Frame ayarları
         setTitle("Student Information - ID: " + studentId);
         setSize(500, 320);
-        setLocationRelativeTo(null); // Center the window
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE); // Close only this frame
+        setLocationRelativeTo(null); // Pencereyi ekranın ortasına yerleştir
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE); // Sadece bu pencereyi kapat
 
-        // Page title
+        // Sayfa başlığı
         JLabel title = new JLabel("Student Information", SwingConstants.CENTER);
         title.setFont(new Font("Arial", Font.BOLD, 20));
 
-        // Form panel using GridBagLayout for aligned rows
+        // Form paneli (GridBagLayout ile hizalama)
         JPanel form = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Static labels (left column)
+        // Sabit etiketler (sol sütun)
         gbc.gridx = 0; gbc.gridy = 0;
         form.add(new JLabel("Name:"), gbc);
 
@@ -61,7 +65,7 @@ public class StudentInformation extends JFrame {
         gbc.gridy++;
         form.add(new JLabel("Department:"), gbc);
 
-        // Dynamic value labels (right column)
+        // Dinamik değer etiketleri (sağ sütun)
         gbc.gridx = 1; gbc.gridy = 0;
         lblNameValue = new JLabel("-");
         form.add(lblNameValue, gbc);
@@ -86,14 +90,14 @@ public class StudentInformation extends JFrame {
         lblDepartmentValue = new JLabel("-");
         form.add(lblDepartmentValue, gbc);
 
-        // Close button
+        // Kapat butonu
         JButton btnClose = new JButton("Close");
         btnClose.addActionListener(e -> dispose());
 
         JPanel bottom = new JPanel();
         bottom.add(btnClose);
 
-        // Layout setup
+        // Genel yerleşim
         setLayout(new BorderLayout());
         add(title, BorderLayout.NORTH);
         add(form, BorderLayout.CENTER);
@@ -101,10 +105,10 @@ public class StudentInformation extends JFrame {
     }
 
     private void loadStudentInfo() {
-        // Fetch student information from service layer
+        // Öğrenci bilgilerini servis katmanından al
         StudentService.StudentInfo info = studentService.getStudentInfoById(studentId);
 
-        // If student data cannot be retrieved, show error message
+        // Öğrenci bilgileri alınamazsa hata mesajı göster
         if (info == null) {
             JOptionPane.showMessageDialog(
                     this,
@@ -115,13 +119,13 @@ public class StudentInformation extends JFrame {
             return;
         }
 
-        // Safely set text values (use "-" if data is missing)
+        // Değerleri güvenli şekilde ayarla (veri yoksa "-" göster)
         lblNameValue.setText(info.name != null ? info.name : "-");
         lblSurnameValue.setText(info.surname != null ? info.surname : "-");
         lblEmailValue.setText(info.email != null ? info.email : "-");
         lblDepartmentValue.setText(info.departmentName != null ? info.departmentName : "-");
 
-        // Format birthdate if it exists
+        // Doğum tarihi varsa formatlayarak göster
         if (info.birthdate != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
             lblBirthdateValue.setText(sdf.format(info.birthdate));
@@ -129,7 +133,7 @@ public class StudentInformation extends JFrame {
             lblBirthdateValue.setText("-");
         }
 
-        // Enrollment year
+        // Kayıt yılı bilgisi
         lblEnrollmentYearValue.setText(
                 info.enrollmentYear != null ? String.valueOf(info.enrollmentYear) : "-"
         );

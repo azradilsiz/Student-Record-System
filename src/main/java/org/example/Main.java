@@ -8,17 +8,20 @@ public class Main {
 
             LoginFrame loginFrame = new LoginFrame();
 
-            // We define a callback inside the LoginFrame
+            // LoginFrame içinde bir callback tanımlarız
             loginFrame.setLoginSuccessListener(studentId -> {
 
-                // If Login is success, the code will run
+                // Giriş başarılıysa bu kod çalışır
                 StudentPanelFrame panel = new StudentPanelFrame(studentId);
                 panel.setVisible(true);
 
+                // Login ekranını kapat
                 loginFrame.dispose();
             });
 
+            // Login ekranını göster
             loginFrame.setVisible(true);
         });
     }
 }
+

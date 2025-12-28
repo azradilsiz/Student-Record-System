@@ -7,26 +7,38 @@ import java.util.List;
 
 public class DropCourseFrame extends JFrame {
 
+    // Öğrencinin ID bilgisi
     private final int studentId;
+
+    // Öğrenci işlemlerini yöneten servis sınıfı
     private final StudentService studentService;
 
+    // Derslerin listeleneceği tablo
     private JTable table;
+
+    // Tablo için kullanılan model
     private DefaultTableModel tableModel;
 
+    // Frame constructor'ı
     public DropCourseFrame(int studentId) {
         this.studentId = studentId;
         this.studentService = new StudentService();
 
+        // Arayüz bileşenlerini oluştur
         initComponents();
+
+        // Öğrencinin aldığı dersleri yükle
         loadCourses();
     }
 
+    // Swing bileşenlerinin oluşturulduğu metot
     private void initComponents() {
         setTitle("Drop Course - Student ID: " + studentId);
         setSize(800, 400);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
+        // Tablo kolon başlıkları
         String[] columnNames = {
                 "Enrollment ID",
                 "Section ID",
@@ -37,6 +49,7 @@ public class DropCourseFrame extends JFrame {
                 "Semester"
         };
 
+        // Tablo modeli
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -44,38 +57,49 @@ public class DropCourseFrame extends JFrame {
             }
         };
 
+        // Tablo ve scroll pane
         table = new JTable(tableModel);
         JScrollPane scrollPane = new JScrollPane(table);
 
+        // Üst başlık etiketi
         JLabel titleLabel = new JLabel("Select a course to drop", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
 
+        // Seçili dersi bırakma butonu
         JButton btnDrop = new JButton("Drop Selected Course");
         btnDrop.addActionListener(e -> onDropSelectedCourse());
 
+        // Ders listesini yenileme butonu
         JButton btnRefresh = new JButton("Refresh");
         btnRefresh.addActionListener(e -> loadCourses());
 
+        // Pencereyi kapatma butonu
         JButton btnClose = new JButton("Close");
         btnClose.addActionListener(e -> dispose());
 
+        // Alt panel
         JPanel bottomPanel = new JPanel();
         bottomPanel.add(btnDrop);
         bottomPanel.add(btnRefresh);
         bottomPanel.add(btnClose);
 
+        // Ana yerleşim düzeni
         setLayout(new BorderLayout());
         add(titleLabel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
+    // Öğrencinin kayıtlı olduğu dersleri tabloya yükler
     private void loadCourses() {
+        // Tabloyu temizle
         tableModel.setRowCount(0);
 
+        // Öğrencinin aldığı dersleri servisten getir
         List<StudentService.CourseEnrollment> list =
                 studentService.getCoursesByStudentId(studentId);
 
+        // Dersleri tabloya ekle
         for (StudentService.CourseEnrollment ce : list) {
             Object[] row = {
                     ce.enrollmentId,
@@ -90,8 +114,11 @@ public class DropCourseFrame extends JFrame {
         }
     }
 
+    // Seçilen dersi bırakma işlemi
     private void onDropSelectedCourse() {
         int selectedRow = table.getSelectedRow();
+
+        // Ders seçilmemişse uyarı ver
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this,
                     "Please select the course you wish to drop.",
@@ -100,8 +127,10 @@ public class DropCourseFrame extends JFrame {
             return;
         }
 
+        // Seçilen dersin enrollment ID'sini al
         int enrollmentId = (int) tableModel.getValueAt(selectedRow, 0);
 
+        // Kullanıcıdan onay al
         int confirm = JOptionPane.showConfirmDialog(this,
                 "You are about to drop this course. Are you sure?",
                 "Approve",
@@ -111,13 +140,17 @@ public class DropCourseFrame extends JFrame {
             return;
         }
 
+        // Dersi bırakma işlemi
         boolean success = studentService.dropEnrollment(enrollmentId);
 
+        // İşlem sonucuna göre mesaj göster
         if (success) {
             JOptionPane.showMessageDialog(this,
                     "The course was successfully completed.",
                     "Successful",
                     JOptionPane.INFORMATION_MESSAGE);
+
+            // Tabloyu güncelle
             loadCourses();
         } else {
             JOptionPane.showMessageDialog(this,
@@ -127,4 +160,3 @@ public class DropCourseFrame extends JFrame {
         }
     }
 }
-
